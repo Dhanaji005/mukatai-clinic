@@ -47,7 +47,14 @@
     padding: 0 !important;
   }
 
-  body:has(dialog[open]) {
+  body:has(dialog[open]) aside,
+  body:has(dialog[open]) header,
+  body:has(dialog[open]) main > div > *:not(dialog[open]):not(:has(dialog[open])) {
+    display: none !important;
+  }
+
+  body:has(dialog[open]),
+  body:has(dialog[open]) #root {
     height: 280mm !important;
     max-height: 280mm !important;
     overflow: hidden !important;

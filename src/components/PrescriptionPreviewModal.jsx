@@ -88,21 +88,21 @@ export default function PrescriptionPreviewModal({
           {/* Top Letterhead Header */}
           <div className="grid grid-cols-12 items-center gap-2 border-b-2 border-slate-600 pb-2.5">
             <div className="col-span-6 flex items-center gap-3 pr-2">
-              <MuktaiEmblem className="h-14 w-14 shrink-0" />
+              <MuktaiEmblem className="h-16 w-16 shrink-0" />
               <div>
-                <p className="text-xl font-extrabold leading-tight tracking-tight text-slate-900">
+                <p className="text-2xl font-extrabold leading-tight tracking-tight text-slate-900">
                   डॉ. देवकर
                 </p>
-                <p className="text-base font-extrabold leading-tight text-[#1b5e8a]">
+                <p className="text-lg font-extrabold leading-tight text-[#1b5e8a]">
                   मुक्ताई हॉस्पिटल
                 </p>
-                <p className="text-[11px] font-bold text-slate-800">
+                <p className="text-xs font-bold text-slate-800">
                   बालरोग, त्वचा रोग व लेसर सेंटर
                 </p>
               </div>
             </div>
 
-            <div className="col-span-3 border-l border-slate-400 pl-2.5 text-[10.5px] leading-snug">
+            <div className="col-span-3 border-l border-slate-400 pl-2.5 text-xs leading-snug">
               <p className="font-bold text-slate-900">डॉ. प्राची देवकर</p>
               <p className="text-slate-700">B.A.M.S. PGDCC, C.S.N.</p>
               <p className="text-slate-700">Reg. No. I-47510-A</p>
@@ -110,7 +110,7 @@ export default function PrescriptionPreviewModal({
               <p className="font-bold text-slate-900">+91 94218 80227</p>
             </div>
 
-            <div className="col-span-3 border-l border-slate-400 pl-2.5 text-[10.5px] leading-snug">
+            <div className="col-span-3 border-l border-slate-400 pl-2.5 text-xs leading-snug">
               <p className="font-bold text-slate-900">डॉ. अमित देवकर</p>
               <p className="text-slate-700">B.A.M.S. PGD</p>
               <p className="text-slate-700">Reg. No. I-49622-A-1</p>
@@ -120,13 +120,13 @@ export default function PrescriptionPreviewModal({
           </div>
 
           {/* Name & Date Row */}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-500 pb-1.5 text-xs">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-500 pb-1.5 text-sm">
             <div>
               <span className="font-bold text-slate-900">नाव: </span>
               <span className="font-bold text-slate-900">
                 {prescription.patientName}
               </span>
-              <span className="ml-2 text-[11px] text-slate-700">
+              <span className="ml-2 text-xs text-slate-700">
                 ({prescription.age} yrs / {prescription.sex}
                 {prescription.mobile ? ` • Ph: ${prescription.mobile}` : ''} •{' '}
                 {prescription.patientId})
@@ -150,8 +150,8 @@ export default function PrescriptionPreviewModal({
           {/* Full Page 2-Column Layout: Left Clinic Services + Right Rx */}
           <div className="mt-2.5 grid flex-1 grid-cols-12 gap-3">
             {/* Left Column — Exact Clinic Services from 4th Image */}
-            <aside className="col-span-4 flex flex-col justify-between border-r border-slate-400 pr-2.5 text-[9.5px] leading-[1.38] text-slate-800">
-              <div className="space-y-2">
+            <aside className="col-span-4 flex flex-col justify-between border-r border-slate-400 pr-2.5 text-[10.5px] leading-[1.42] text-slate-800">
+              <div className="space-y-2.5">
                 <div>
                   <p className="font-bold text-[#1d5fa7] underline">
                     बालरोग विभाग
@@ -292,11 +292,11 @@ export default function PrescriptionPreviewModal({
                 <MuktaiEmblem className="h-64 w-64" />
               </div>
 
-              <div className="relative z-10 space-y-3">
+              <div className="relative z-10 space-y-3.5">
                 {/* Complaints / O/E & Findings */}
                 {(prescription.complaints?.length > 0 ||
                   prescription.findings?.length > 0) && (
-                  <div className="grid grid-cols-2 gap-3 border-b border-slate-200 pb-2 text-[11px]">
+                  <div className="grid grid-cols-2 gap-3 border-b border-slate-200 pb-2 text-xs">
                     {prescription.complaints?.length > 0 && (
                       <div>
                         <p className="font-bold text-slate-800 uppercase">
@@ -327,44 +327,44 @@ export default function PrescriptionPreviewModal({
                 {/* Rx Section */}
                 <div>
                   <div className="mb-1.5 flex items-center gap-1.5">
-                    <span className="font-serif text-xl font-bold text-[#1d5fa7]">
+                    <span className="font-serif text-2xl font-bold text-[#1d5fa7]">
                       ℞
                     </span>
-                    <h3 className="text-xs font-bold tracking-wider text-slate-800 uppercase">
+                    <h3 className="text-sm font-bold tracking-wider text-slate-800 uppercase">
                       Prescribed Medicines
                     </h3>
                   </div>
 
-                  <table className="w-full border-collapse text-left text-[11px]">
-                    <thead className="border-y border-slate-300 bg-slate-50/80 text-[10px] font-bold text-slate-700 uppercase">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="border-y border-slate-300 bg-slate-50/80 text-[11px] font-bold text-slate-700 uppercase">
                       <tr>
-                        <th className="px-2 py-1.5">#</th>
-                        <th className="px-2 py-1.5">Medicine</th>
-                        <th className="px-2 py-1.5">Dosage</th>
-                        <th className="px-2 py-1.5">Frequency</th>
-                        <th className="px-2 py-1.5">Timing</th>
-                        <th className="px-2 py-1.5">Duration</th>
+                        <th className="px-2 py-2">#</th>
+                        <th className="px-2 py-2">Medicine</th>
+                        <th className="px-2 py-2">Dosage</th>
+                        <th className="px-2 py-2">Frequency</th>
+                        <th className="px-2 py-2">Timing</th>
+                        <th className="px-2 py-2">Duration</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                       {prescription.medicines.map((med, index) => (
                         <tr key={`${med.medicineName}-${index}`}>
-                          <td className="px-2 py-1.5 text-slate-500">
+                          <td className="px-2 py-2 text-slate-500">
                             {index + 1}
                           </td>
-                          <td className="px-2 py-1.5 font-semibold text-slate-900">
+                          <td className="px-2 py-2 font-semibold text-slate-900">
                             {med.medicineName}
                           </td>
-                          <td className="px-2 py-1.5 text-slate-800">
+                          <td className="px-2 py-2 text-slate-800">
                             {med.dosage}
                           </td>
-                          <td className="px-2 py-1.5 text-slate-800">
+                          <td className="px-2 py-2 text-slate-800">
                             {med.frequency}
                           </td>
-                          <td className="px-2 py-1.5 text-slate-800">
+                          <td className="px-2 py-2 text-slate-800">
                             {med.timing}
                           </td>
-                          <td className="px-2 py-1.5 text-slate-800">
+                          <td className="px-2 py-2 text-slate-800">
                             {med.duration}
                           </td>
                         </tr>
@@ -375,7 +375,7 @@ export default function PrescriptionPreviewModal({
 
                 {/* Instructions */}
                 {prescription.instructions?.length > 0 && (
-                  <div className="border-t border-slate-200 pt-2 text-[11px]">
+                  <div className="border-t border-slate-200 pt-2 text-xs">
                     <p className="font-bold text-emerald-800 uppercase">
                       Instructions (सूचना):
                     </p>
@@ -388,9 +388,9 @@ export default function PrescriptionPreviewModal({
                 )}
 
                 {/* Investigation & Fees */}
-                <div className="grid grid-cols-2 gap-3 border-t border-slate-200 pt-2 text-[11px]">
+                <div className="grid grid-cols-2 gap-3 border-t border-slate-200 pt-2 text-xs">
                   <div>
-                    <p className="text-[10px] font-bold tracking-wider text-slate-600 uppercase">
+                    <p className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
                       Investigation / Advice
                     </p>
                     <p className="mt-0.5 text-slate-800">
@@ -398,16 +398,16 @@ export default function PrescriptionPreviewModal({
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] font-bold tracking-wider text-slate-600 uppercase">
+                    <p className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
                       Consultation Fees
                     </p>
                     <div className="mt-0.5 flex items-center justify-end gap-2">
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-base font-bold text-slate-900">
                         ₹ {Number(prescription.consultationFees || 0).toFixed(2)}
                       </span>
                       {linkedPayment && (
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                             linkedPayment.status === 'Paid'
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-amber-100 text-amber-800'
@@ -424,13 +424,13 @@ export default function PrescriptionPreviewModal({
               </div>
 
               {/* Signature pinned at bottom right */}
-              <div className="relative z-10 mt-auto flex items-end justify-end pt-4 text-[11px] text-slate-600">
+              <div className="relative z-10 mt-auto flex items-end justify-end pt-4 text-xs text-slate-600">
                 <div className="text-right">
-                  <div className="mb-1 h-7 w-40 border-b border-slate-400" />
+                  <div className="mb-1 h-7 w-44 border-b border-slate-400" />
                   <p className="font-bold text-slate-900">
                     {prescription.doctorName || 'डॉ. प्राची देवकर'}
                   </p>
-                  <p className="text-[10px]">Authorized Signature</p>
+                  <p className="text-[11px]">Authorized Signature</p>
                 </div>
               </div>
             </div>
