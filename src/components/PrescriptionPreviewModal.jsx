@@ -83,8 +83,8 @@ export default function PrescriptionPreviewModal({
       </div>
 
       {/* Printable A4 Prescription Sheet (Matches 4th image letterhead) */}
-      <div className="print-area flex max-h-[78vh] flex-col justify-between overflow-y-auto bg-white p-5 sm:p-6 print:max-h-none print:min-h-[282mm] print:overflow-visible print:p-3">
-        <div>
+      <div className="print-area flex max-h-[78vh] flex-col justify-between overflow-y-auto bg-white p-5 sm:p-6 print:max-h-[280mm] print:h-[280mm] print:overflow-hidden print:p-3">
+        <div className="flex flex-1 flex-col">
           {/* Top Letterhead Header */}
           <div className="grid grid-cols-12 items-center gap-2 border-b-2 border-slate-600 pb-2.5">
             <div className="col-span-6 flex items-center gap-3 pr-2">
@@ -127,7 +127,8 @@ export default function PrescriptionPreviewModal({
                 {prescription.patientName}
               </span>
               <span className="ml-2 text-[11px] text-slate-700">
-                ({prescription.age} yrs / {prescription.sex} •{' '}
+                ({prescription.age} yrs / {prescription.sex}
+                {prescription.mobile ? ` • Ph: ${prescription.mobile}` : ''} •{' '}
                 {prescription.patientId})
               </span>
             </div>
@@ -147,9 +148,9 @@ export default function PrescriptionPreviewModal({
           </div>
 
           {/* Full Page 2-Column Layout: Left Clinic Services + Right Rx */}
-          <div className="mt-2.5 grid grid-cols-12 gap-3">
+          <div className="mt-2.5 grid flex-1 grid-cols-12 gap-3">
             {/* Left Column — Exact Clinic Services from 4th Image */}
-            <aside className="col-span-4 border-r border-slate-400 pr-2.5 text-[9.5px] leading-[1.32] text-slate-800">
+            <aside className="col-span-4 flex flex-col justify-between border-r border-slate-400 pr-2.5 text-[9.5px] leading-[1.38] text-slate-800">
               <div className="space-y-2">
                 <div>
                   <p className="font-bold text-[#1d5fa7] underline">
@@ -422,11 +423,10 @@ export default function PrescriptionPreviewModal({
                 </div>
               </div>
 
-              {/* Signature */}
-              <div className="relative z-10 mt-6 flex items-end justify-between pt-3 text-[11px] text-slate-600">
-                <p>Ph: {prescription.mobile || '—'}</p>
+              {/* Signature pinned at bottom right */}
+              <div className="relative z-10 mt-auto flex items-end justify-end pt-4 text-[11px] text-slate-600">
                 <div className="text-right">
-                  <div className="mb-1 h-7 w-36 border-b border-slate-400" />
+                  <div className="mb-1 h-7 w-40 border-b border-slate-400" />
                   <p className="font-bold text-slate-900">
                     {prescription.doctorName || 'डॉ. प्राची देवकर'}
                   </p>
