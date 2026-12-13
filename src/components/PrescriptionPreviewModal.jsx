@@ -387,50 +387,48 @@ export default function PrescriptionPreviewModal({
                   </div>
                 )}
 
-                {/* Investigation & Fees */}
-                <div className="grid grid-cols-2 gap-3 border-t border-slate-200 pt-2 text-xs">
-                  <div>
-                    <p className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
-                      Investigation / Advice
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {prescription.investigation || 'None specified'}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
-                      Consultation Fees
-                    </p>
-                    <div className="mt-0.5 flex items-center justify-end gap-2">
-                      <span className="text-base font-bold text-slate-900">
-                        ₹ {Number(prescription.consultationFees || 0).toFixed(2)}
-                      </span>
-                      {linkedPayment && (
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            linkedPayment.status === 'Paid'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {linkedPayment.status === 'Paid'
-                            ? `Paid (${linkedPayment.paymentMode})`
-                            : 'Pending'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
               </div>
 
-              {/* Signature pinned at bottom right */}
-              <div className="relative z-10 mt-auto flex items-end justify-end pt-4 text-xs text-slate-600">
+              {/* Bottom row: Investigation / Advice at bottom-left corner, Fees & Signature at bottom-right */}
+              <div className="relative z-10 mt-auto flex items-end justify-between gap-4 border-t border-slate-200 pt-3 text-xs text-slate-700">
+                <div className="max-w-[55%]">
+                  <p className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
+                    Investigation / Advice
+                  </p>
+                  <p className="mt-0.5 text-slate-900">
+                    {prescription.investigation || 'None specified'}
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span className="text-[11px] font-semibold text-slate-600">
+                      Fees:
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      ₹ {Number(prescription.consultationFees || 0).toFixed(2)}
+                    </span>
+                    {linkedPayment && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          linkedPayment.status === 'Paid'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {linkedPayment.status === 'Paid'
+                          ? `Paid (${linkedPayment.paymentMode})`
+                          : 'Pending'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 <div className="text-right">
                   <div className="mb-1 h-7 w-44 border-b border-slate-400" />
                   <p className="font-bold text-slate-900">
                     {prescription.doctorName || 'डॉ. प्राची देवकर'}
                   </p>
-                  <p className="text-[11px]">Authorized Signature</p>
+                  <p className="text-[11px] text-slate-600">
+                    Authorized Signature
+                  </p>
                 </div>
               </div>
             </div>

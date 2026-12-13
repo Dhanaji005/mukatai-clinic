@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   CheckCircle2,
+  ChevronDown,
   Eye,
   Plus,
   Printer,
   Search,
   Trash2,
   UserCheck,
+  X,
 } from 'lucide-react';
 import { useHospital } from '../../context/HospitalContext';
 import {
@@ -21,36 +23,41 @@ import PrescriptionPreviewModal from '../../components/PrescriptionPreviewModal'
 const DOSAGE_PRESETS = {
   mr: {
     dosage: [
-      'अर्धी गोळी',
+      'थोड्या प्रमाणात लावावे (Thin layer)',
+      '१ बोटाच्या पेराइतके (1 FTU)',
+      'प्रभावित जागेवर लावावे',
+      'चेहऱ्यावर लावावे',
+      'टाळूवर लावावे (Scalp)',
+      'पाण्याने धुवावे (Wash)',
+      '५ थेंब / 1 ml लावावे',
       '१ गोळी',
       '२ गोळ्या',
-      '३ गोळ्या',
+      'अर्धी गोळी',
       '५ ml',
       '१० ml',
       '१५ ml',
       '१ चमचा',
-      '२ चमचे',
-      '२ थेंब',
-      'लावावे (Apply locally)',
     ],
     frequency: [
-      'सकाळी १ वेळा (1-0-0)',
-      'सकाळ-संध्याकाळ (1-0-1)',
+      'सकाळ-संध्याकाळ (२ वेळा)',
+      'रात्री झोपताना १ वेळा (0-0-1)',
+      'सकाळी अंघोळीनंतर (1-0-0)',
+      'उन्हात जाण्यापूर्वी २० मिनिटे आधी',
+      'दर ४ तासांनी लावावे',
+      'आठवड्यातून २ वेळा (शॅम्पू)',
       'सकाळ-दुपार-संध्याकाळ (1-1-1)',
-      'रात्री १ वेळा (0-0-1)',
-      'दुपारी १ वेळा (0-1-0)',
-      'दर ६ तासांनी',
-      'दर ८ तासांनी',
       'आठवड्यातून एकदा',
       'गरज पडल्यास (SOS)',
     ],
     timing: [
+      'स्वच्छ धुवून कोरडे झाल्यावर लावावे',
+      'उन्हात जाण्यापूर्वी लावावे',
+      'ओल्या त्वचेवर लावावे',
+      'बाह्य वापरासाठी फक्त (External use)',
+      'डोळ्यांपासून दूर ठेवावे',
       'जेवणानंतर',
       'जेवणापूर्वी',
-      'जेवणासोबत',
-      'उपाशीपोटी',
       'झोपण्यापूर्वी',
-      'बाह्य वापरासाठी (External use)',
     ],
     duration: [
       '३ दिवस',
@@ -66,36 +73,41 @@ const DOSAGE_PRESETS = {
   },
   en: {
     dosage: [
-      '1/2 Tablet',
+      'Apply thin layer',
+      '1 FTU (Fingertip unit)',
+      'Apply on affected area',
+      'Apply on face',
+      'Apply on scalp',
+      'Wash affected area',
+      'Apply 1 ml / 5 drops',
       '1 Tablet',
       '2 Tablets',
-      '3 Tablets',
+      '1/2 Tablet',
       '5 ml',
       '10 ml',
       '15 ml',
       '1 Tsp',
-      '2 Tsp',
-      '2 Drops',
-      'Apply locally',
     ],
     frequency: [
-      'Once daily (1-0-0)',
-      'Twice daily (1-0-1)',
+      'Twice daily (Morning & Night)',
+      'Once at night (HS)',
+      'Once in morning after bath',
+      '20 mins before sun exposure',
+      'Reapply every 4 hours',
+      'Twice a week (Shampoo)',
       'Thrice daily (1-1-1)',
-      'At bedtime (0-0-1)',
-      'Afternoon (0-1-0)',
-      'Every 6 hours',
-      'Every 8 hours',
       'Once a week',
       'As needed (SOS)',
     ],
     timing: [
+      'Apply on clean dry skin',
+      'Apply before sun exposure',
+      'Apply on damp skin',
+      'For external use only',
+      'Avoid contact with eyes',
       'After Food',
       'Before Food',
-      'With Food',
-      'Empty Stomach',
       'At Bedtime',
-      'External Use Only',
     ],
     duration: [
       '3 Days',
@@ -115,10 +127,10 @@ const getDefaultMedItem = (lang = 'mr') => {
   const preset = DOSAGE_PRESETS[lang] || DOSAGE_PRESETS.mr;
   return {
     medicineName: '',
-    dosage: lang === 'en' ? '1 Tablet' : '१ गोळी',
-    frequency: preset.frequency[1],
+    dosage: lang === 'en' ? 'Apply thin layer' : 'थोड्या प्रमाणात लावावे (Thin layer)',
+    frequency: preset.frequency[0],
     timing: preset.timing[0],
-    duration: lang === 'en' ? '5 Days' : '५ दिवस',
+    duration: lang === 'en' ? '15 Days' : '१५ दिवस',
   };
 };
 
@@ -152,7 +164,12 @@ export default function PrescriptionBuilderPage() {
 
   // Searchable medicine dropdown state (Medicine names remain in English)
   const [medSearch, setMedSearch] = useState('');
+  const [medCategoryFilter, setMedCategoryFilter] = useState('ALL');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [complaintsOpen, setComplaintsOpen] = useState(false);
+  const [findingsOpen, setFindingsOpen] = useState(false);
+  const [investigationOpen, setInvestigationOpen] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [medForm, setMedForm] = useState(() => getDefaultMedItem('mr'));
 
   const [rxMedicines, setRxMedicines] = useState(
@@ -251,24 +268,86 @@ export default function PrescriptionBuilderPage() {
     setValue('');
   };
 
+  const medCategories = useMemo(() => {
+    const set = new Set();
+    medicines.forEach((m) => {
+      if (m.category) set.add(m.category);
+    });
+    return ['ALL', ...Array.from(set)];
+  }, [medicines]);
+
   const filteredMedicines = useMemo(() => {
     const q = medSearch.trim().toLowerCase();
-    if (!q) return medicines;
     const normalizedQ = q === 'suncream' ? 'sunscreen' : q;
-    return medicines.filter(
-      (m) =>
+    return medicines.filter((m) => {
+      if (medCategoryFilter !== 'ALL' && (m.category || '') !== medCategoryFilter) {
+        return false;
+      }
+      if (!normalizedQ) return true;
+      return (
         m.name.toLowerCase().includes(normalizedQ) ||
         (m.category || '').toLowerCase().includes(normalizedQ) ||
         (m.company || '').toLowerCase().includes(normalizedQ) ||
         (m.strength || '').toLowerCase().includes(normalizedQ) ||
         (m.form || '').toLowerCase().includes(normalizedQ)
-    );
-  }, [medicines, medSearch]);
+      );
+    });
+  }, [medicines, medSearch, medCategoryFilter]);
 
   const handlePickMedicine = (med) => {
     const meta = [med.strength, med.form].filter(Boolean).join(' ');
     const label = meta ? `${med.name} (${meta})` : med.name;
-    setMedForm((prev) => ({ ...prev, medicineName: label }));
+    const isMr = dosageLang === 'mr';
+    const formLower = (med.form || '').toLowerCase();
+    const catLower = (med.category || '').toLowerCase();
+
+    let smartDosage = medForm.dosage;
+    let smartFrequency = medForm.frequency;
+    let smartTiming = medForm.timing;
+
+    if (catLower === 'sunscreen' || formLower === 'sunscreen') {
+      smartDosage = isMr ? 'चेहऱ्यावर लावावे' : 'Apply on face';
+      smartFrequency = isMr
+        ? 'उन्हात जाण्यापूर्वी २० मिनिटे आधी'
+        : '20 mins before sun exposure';
+      smartTiming = isMr
+        ? 'उन्हात जाण्यापूर्वी लावावे'
+        : 'Apply before sun exposure';
+    } else if (formLower === 'face wash' || catLower === 'face wash') {
+      smartDosage = isMr ? 'पाण्याने धुवावे (Wash)' : 'Wash affected area';
+      smartFrequency = isMr
+        ? 'सकाळ-संध्याकाळ (२ वेळा)'
+        : 'Twice daily (Morning & Night)';
+      smartTiming = isMr
+        ? 'बाह्य वापरासाठी फक्त (External use)'
+        : 'For external use only';
+    } else if (
+      ['cream', 'gel', 'ointment', 'lotion', 'spray'].includes(formLower)
+    ) {
+      smartDosage = isMr
+        ? 'थोड्या प्रमाणात लावावे (Thin layer)'
+        : 'Apply thin layer';
+      smartFrequency = isMr
+        ? 'रात्री झोपताना १ वेळा (0-0-1)'
+        : 'Once at night (HS)';
+      smartTiming = isMr
+        ? 'स्वच्छ धुवून कोरडे झाल्यावर लावावे'
+        : 'Apply on clean dry skin';
+    } else if (formLower === 'tablet' || formLower === 'capsule') {
+      smartDosage = isMr ? '१ गोळी' : '1 Tablet';
+      smartFrequency = isMr
+        ? 'सकाळ-संध्याकाळ (२ वेळा)'
+        : 'Twice daily (Morning & Night)';
+      smartTiming = isMr ? 'जेवणानंतर' : 'After Food';
+    }
+
+    setMedForm((prev) => ({
+      ...prev,
+      medicineName: label,
+      dosage: smartDosage,
+      frequency: smartFrequency,
+      timing: smartTiming,
+    }));
     setMedSearch(label);
     setDropdownOpen(false);
   };
@@ -602,10 +681,10 @@ export default function PrescriptionBuilderPage() {
         )}
       </section>
 
-      {/* Complaints / O/E & Skin/Nail Findings */}
+      {/* Complaints / O/E & Skin/Nail Findings (Dropdowns on Tap) */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Complaints / O/E */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="relative rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">
               Complaints / O/E ({complaints.length} selected)
@@ -620,63 +699,115 @@ export default function PrescriptionBuilderPage() {
               </button>
             )}
           </div>
-          <div className="mb-3 flex gap-2">
-            <input
-              type="text"
-              value={customComplaint}
-              onChange={(e) => setCustomComplaint(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addCustomListItem(
-                    customComplaint,
-                    setCustomComplaint,
-                    complaints,
-                    setComplaints
-                  );
-                }
-              }}
-              placeholder="Add custom complaint (e.g. Itching since 5 days)..."
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-            />
+
+          {complaints.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-1.5">
+              {complaints.map((item) => (
+                <span
+                  key={item}
+                  className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800"
+                >
+                  {item}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toggleListItem(complaints, setComplaints, item)
+                    }
+                    aria-label={`Remove ${item}`}
+                    className="rounded-full p-0.5 hover:bg-blue-200"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                addCustomListItem(
-                  customComplaint,
-                  setCustomComplaint,
-                  complaints,
-                  setComplaints
-                )
-              }
-              className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+              onClick={() => setComplaintsOpen((o) => !o)}
+              className="flex flex-1 items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              Add
+              <span>Tap to select Complaints / O/E...</span>
+              <ChevronDown
+                className={`h-4 w-4 text-slate-400 transition-transform ${
+                  complaintsOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
           </div>
-          <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
-            {DERMATOLOGY_COMPLAINTS.map((item) => {
-              const active = complaints.includes(item);
-              return (
+
+          {complaintsOpen && (
+            <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
+              <div className="mb-2.5 flex gap-2">
+                <input
+                  type="text"
+                  value={customComplaint}
+                  onChange={(e) => setCustomComplaint(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomListItem(
+                        customComplaint,
+                        setCustomComplaint,
+                        complaints,
+                        setComplaints
+                      );
+                    }
+                  }}
+                  placeholder="Type custom complaint & press Add..."
+                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
                 <button
-                  key={item}
                   type="button"
-                  onClick={() => toggleListItem(complaints, setComplaints, item)}
-                  className={`rounded-md border px-2 py-1 text-left text-xs transition-colors ${
-                    active
-                      ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:bg-blue-50'
-                  }`}
+                  onClick={() =>
+                    addCustomListItem(
+                      customComplaint,
+                      setCustomComplaint,
+                      complaints,
+                      setComplaints
+                    )
+                  }
+                  className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
                 >
-                  {active ? `✓ ${item}` : `+ ${item}`}
+                  Add
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setComplaintsOpen(false)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Done
+                </button>
+              </div>
+              <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                {DERMATOLOGY_COMPLAINTS.map((item) => {
+                  const active = complaints.includes(item);
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() =>
+                        toggleListItem(complaints, setComplaints, item)
+                      }
+                      className={`rounded-md border px-2 py-1 text-left text-xs transition-colors ${
+                        active
+                          ? 'border-blue-600 bg-blue-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'
+                      }`}
+                    >
+                      {active ? `✓ ${item}` : `+ ${item}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* O/E Findings (Skin / Nail / Lesions) */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="relative rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">
               O/E Findings — Skin / Nail / Lesions ({findings.length} selected)
@@ -691,59 +822,109 @@ export default function PrescriptionBuilderPage() {
               </button>
             )}
           </div>
-          <div className="mb-3 flex gap-2">
-            <input
-              type="text"
-              value={customFinding}
-              onChange={(e) => setCustomFinding(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addCustomListItem(
-                    customFinding,
-                    setCustomFinding,
-                    findings,
-                    setFindings
-                  );
-                }
-              }}
-              placeholder="Add custom finding / diagnosis..."
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-            />
+
+          {findings.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-1.5">
+              {findings.map((item) => (
+                <span
+                  key={item}
+                  className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-800"
+                >
+                  {item}
+                  <button
+                    type="button"
+                    onClick={() => toggleListItem(findings, setFindings, item)}
+                    aria-label={`Remove ${item}`}
+                    className="rounded-full p-0.5 hover:bg-indigo-200"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                addCustomListItem(
-                  customFinding,
-                  setCustomFinding,
-                  findings,
-                  setFindings
-                )
-              }
-              className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+              onClick={() => setFindingsOpen((o) => !o)}
+              className="flex flex-1 items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              Add
+              <span>Tap to select Skin / Nail / Lesion Findings...</span>
+              <ChevronDown
+                className={`h-4 w-4 text-slate-400 transition-transform ${
+                  findingsOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
           </div>
-          <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
-            {DERMATOLOGY_FINDINGS.map((item) => {
-              const active = findings.includes(item);
-              return (
+
+          {findingsOpen && (
+            <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
+              <div className="mb-2.5 flex gap-2">
+                <input
+                  type="text"
+                  value={customFinding}
+                  onChange={(e) => setCustomFinding(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomListItem(
+                        customFinding,
+                        setCustomFinding,
+                        findings,
+                        setFindings
+                      );
+                    }
+                  }}
+                  placeholder="Type custom finding & press Add..."
+                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
                 <button
-                  key={item}
                   type="button"
-                  onClick={() => toggleListItem(findings, setFindings, item)}
-                  className={`rounded-md border px-2 py-1 text-left text-xs transition-colors ${
-                    active
-                      ? 'border-indigo-600 bg-indigo-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'
-                  }`}
+                  onClick={() =>
+                    addCustomListItem(
+                      customFinding,
+                      setCustomFinding,
+                      findings,
+                      setFindings
+                    )
+                  }
+                  className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
                 >
-                  {active ? `✓ ${item}` : `+ ${item}`}
+                  Add
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setFindingsOpen(false)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Done
+                </button>
+              </div>
+              <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                {DERMATOLOGY_FINDINGS.map((item) => {
+                  const active = findings.includes(item);
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() =>
+                        toggleListItem(findings, setFindings, item)
+                      }
+                      className={`rounded-md border px-2 py-1 text-left text-xs transition-colors ${
+                        active
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'
+                      }`}
+                    >
+                      {active ? `✓ ${item}` : `+ ${item}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -830,32 +1011,56 @@ export default function PrescriptionBuilderPage() {
               />
             </div>
 
-            {dropdownOpen && filteredMedicines.length > 0 && (
-              <ul className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-                {filteredMedicines.map((med) => (
-                  <li key={med.id}>
+            {dropdownOpen && (
+              <div className="absolute z-20 mt-1 w-full rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div className="flex flex-wrap items-center gap-1 border-b border-slate-100 bg-slate-50 px-2.5 py-2">
+                  {medCategories.map((cat) => (
                     <button
+                      key={cat}
                       type="button"
-                      onClick={() => handlePickMedicine(med)}
-                      className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-blue-50"
+                      onClick={() => setMedCategoryFilter(cat)}
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                        medCategoryFilter === cat
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-white text-slate-600 hover:bg-slate-200'
+                      }`}
                     >
-                      <span className="font-medium text-slate-900">
-                        {med.name}
-                        {med.company ? (
-                          <span className="ml-1.5 text-xs font-normal text-slate-500">
-                            • {med.company}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {[med.category, med.strength, med.form]
-                          .filter(Boolean)
-                          .join(' • ')}
-                      </span>
+                      {cat === 'ALL' ? 'All' : cat}
                     </button>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+                <ul className="max-h-56 overflow-y-auto py-1">
+                  {filteredMedicines.length === 0 ? (
+                    <li className="px-3 py-2 text-xs text-slate-500">
+                      No matching brand found. You can still type and add it.
+                    </li>
+                  ) : (
+                    filteredMedicines.map((med) => (
+                      <li key={med.id}>
+                        <button
+                          type="button"
+                          onClick={() => handlePickMedicine(med)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-blue-50"
+                        >
+                          <span className="font-medium text-slate-900">
+                            {med.name}
+                            {med.company ? (
+                              <span className="ml-1.5 text-xs font-normal text-slate-500">
+                                • {med.company}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            {[med.category, med.strength, med.form]
+                              .filter(Boolean)
+                              .join(' • ')}
+                          </span>
+                        </button>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
             )}
           </div>
 
@@ -1037,40 +1242,71 @@ export default function PrescriptionBuilderPage() {
 
         {/* Investigation & Consultation Fees */}
         <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-3">
-          <div className="sm:col-span-2">
+          <div className="relative sm:col-span-2">
             <label
               htmlFor="rx-investigation"
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              6. Investigation / Lab Tests (Select options or type)
+              6. Investigation / Lab Tests (Tap to select or type)
             </label>
-            <input
-              id="rx-investigation"
-              type="text"
-              value={investigation}
-              onChange={(e) => setInvestigation(e.target.value)}
-              placeholder="Select from options below or type e.g. CBC, Blood Sugar..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {investigationOptions.map((test) => {
-                const active = selectedInvestigations.includes(test);
-                return (
-                  <button
-                    key={test}
-                    type="button"
-                    onClick={() => toggleInvestigationOption(test)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? 'border-blue-600 bg-blue-600 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:bg-blue-50'
-                    }`}
-                  >
-                    {active ? `✓ ${test}` : `+ ${test}`}
-                  </button>
-                );
-              })}
+            <div className="flex gap-2">
+              <input
+                id="rx-investigation"
+                type="text"
+                value={investigation}
+                onFocus={() => setInvestigationOpen(true)}
+                onChange={(e) => setInvestigation(e.target.value)}
+                placeholder="Tap to select tests or type e.g. CBC, Blood Sugar..."
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setInvestigationOpen((o) => !o)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                aria-label="Toggle lab test options"
+              >
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    investigationOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
             </div>
+            {investigationOpen && (
+              <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-600">
+                    Select Lab Tests
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setInvestigationOpen(false)}
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    Done
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {investigationOptions.map((test) => {
+                    const active = selectedInvestigations.includes(test);
+                    return (
+                      <button
+                        key={test}
+                        type="button"
+                        onClick={() => toggleInvestigationOption(test)}
+                        className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          active
+                            ? 'border-blue-600 bg-blue-600 text-white'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'
+                        }`}
+                      >
+                        {active ? `✓ ${test}` : `+ ${test}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           <div>
@@ -1092,7 +1328,7 @@ export default function PrescriptionBuilderPage() {
           </div>
         </div>
 
-        {/* Patient Instructions Section */}
+        {/* Patient Instructions Section (Dropdown on Tap) */}
         <div className="mt-5 border-t border-slate-100 pt-5">
           <div className="mb-2 flex items-center justify-between">
             <label className="text-xs font-semibold text-slate-700">
@@ -1108,61 +1344,109 @@ export default function PrescriptionBuilderPage() {
               </button>
             )}
           </div>
-          <div className="mb-2.5 flex gap-2">
-            <input
-              type="text"
-              value={customInstruction}
-              onChange={(e) => setCustomInstruction(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addCustomListItem(
-                    customInstruction,
-                    setCustomInstruction,
-                    instructions,
-                    setInstructions
-                  );
-                }
-              }}
-              placeholder="Add custom instruction..."
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-            />
-            <button
-              type="button"
-              onClick={() =>
-                addCustomListItem(
-                  customInstruction,
-                  setCustomInstruction,
-                  instructions,
-                  setInstructions
-                )
-              }
-              className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
-            >
-              Add
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {DERMATOLOGY_INSTRUCTIONS.map((inst) => {
-              const active = instructions.includes(inst);
-              return (
-                <button
+
+          {instructions.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-1.5">
+              {instructions.map((inst) => (
+                <span
                   key={inst}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                >
+                  {inst}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toggleListItem(instructions, setInstructions, inst)
+                    }
+                    aria-label={`Remove ${inst}`}
+                    className="rounded-full p-0.5 hover:bg-emerald-200"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setInstructionsOpen((o) => !o)}
+            className="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <span>Tap to select Patient Instructions (सूचना)...</span>
+            <ChevronDown
+              className={`h-4 w-4 text-slate-400 transition-transform ${
+                instructionsOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {instructionsOpen && (
+            <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
+              <div className="mb-2.5 flex gap-2">
+                <input
+                  type="text"
+                  value={customInstruction}
+                  onChange={(e) => setCustomInstruction(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomListItem(
+                        customInstruction,
+                        setCustomInstruction,
+                        instructions,
+                        setInstructions
+                      );
+                    }
+                  }}
+                  placeholder="Type custom instruction & press Add..."
+                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
+                <button
                   type="button"
                   onClick={() =>
-                    toggleListItem(instructions, setInstructions, inst)
+                    addCustomListItem(
+                      customInstruction,
+                      setCustomInstruction,
+                      instructions,
+                      setInstructions
+                    )
                   }
-                  className={`rounded-md border px-2.5 py-1 text-left text-xs transition-colors ${
-                    active
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
-                  }`}
+                  className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
                 >
-                  {active ? `✓ ${inst}` : `+ ${inst}`}
+                  Add
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setInstructionsOpen(false)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Done
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {DERMATOLOGY_INSTRUCTIONS.map((inst) => {
+                  const active = instructions.includes(inst);
+                  return (
+                    <button
+                      key={inst}
+                      type="button"
+                      onClick={() =>
+                        toggleListItem(instructions, setInstructions, inst)
+                      }
+                      className={`rounded-md border px-2.5 py-1 text-left text-xs transition-colors ${
+                        active
+                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
+                      }`}
+                    >
+                      {active ? `✓ ${inst}` : `+ ${inst}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">
